@@ -17,7 +17,7 @@ SOURCES = {k: v for k, v in json.load(open('/mnt/kesha/lenka-fork/analysis/sourc
 LIT = ['human', 'claude_sonnet_5_5', 'gemini_3_1_pro', 'gpt_6_sol', 'mistral_large_4']
 TEST_PAGE = __import__('os').environ.get('RESULTS_PAGE_URL', '#')
 PAPER = 'https://arxiv.org/abs/2605.06030'
-STAMP = '24 November 2026, 06:30'
+STAMP = '24 November 2026, 20:45'
 EQN = json.load(open(EQ / 'equalize.json'))['sentences_per_subcorpus']
 NEWS_M = ['NYT-2025-human', 'GPT4o-2025-llm', 'Llama70B-2025-llm', 'Qwen72B-2025-llm', 'Qwen32B-2025-llm',
           'Qwen14B-2025-llm', 'Mistral7B_i-2025-llm']
@@ -106,21 +106,34 @@ l65_tbl = table(['Sentences of 61–65 words', 'Sentences', 'Analyzed', 'No anal
 
 # 46-60 words, first run at 28 GB / 300 s in both genres.
 L60 = collections.defaultdict(collections.Counter)
+L60R = collections.Counter()  # analyzed after the 60 GB / 600 s retry
 for r in csv.DictReader(open(ROOT / 'analysis-test' / 'sentence-status.tsv'), delimiter='\t'):
     if r['length_band'] == '46-60' and r['attempts'].startswith('long28'):
         o = r['attempts'].split(' ')[0].split(':')[1]
         k = 'parsed' if o == 'parsed' else 'none' if o == 'no-analysis' else 'res'
         L60['novels'][k] += 1
+        p60 = any(a.split(':')[1] == 'parsed' for a in r['attempts'].split('; ') if a.startswith(('long28', 'long60')))
+        L60R['novels'] += p60
         if r['corpus'] == 'human':
             L60['novels-human'][k] += 1
+            L60R['novels-human'] += p60
 for r in csv.DictReader(open(Path(__file__).parent / 'news4660.tsv'), delimiter='\t'):
     c = dict(parsed=int(r['parsed']), none=int(r['no-parse']), res=int(r['resource']) + int(r['crash']))
     L60['news'].update(c)
     if r['source'] == 'NYT-2025-human':
         L60['news-human'].update(c)
-l60_tbl = table(['Sentences of 46–60 words', 'Sentences', 'Analyzed', 'No analysis', 'Out of memory or time'],
-                [l65_row('Novels, all sources', L60['novels']), l65_row('Novels, human authors', L60['novels-human']),
-                 l65_row('News, all sources', L60['news']), l65_row('News, NYT (human)', L60['news-human'])])
+    L60R['news'] += c['parsed']
+    if r['source'] == 'NYT-2025-human':
+        L60R['news-human'] += c['parsed']
+for r in csv.DictReader(open(Path(__file__).parent / 'news4660-60g.tsv'), delimiter='\t'):
+    L60R['news'] += int(r['parsed'])
+    if r['source'] == 'NYT-2025-human':
+        L60R['news-human'] += int(r['parsed'])
+l60_row = lambda label, g: l65_row(label, L60[g]) + [f"{100 * L60R[g] / sum(L60[g].values()):.1f}%"]
+l60_tbl = table(['Sentences of 46–60 words', 'Sentences', 'Analyzed', 'No analysis', 'Out of memory or time',
+                 'Analyzed after the 60 GB retry'],
+                [l60_row('Novels, all sources', 'novels'), l60_row('Novels, human authors', 'novels-human'),
+                 l60_row('News, all sources', 'news'), l60_row('News, NYT (human)', 'news-human')])
 
 # diversity tables from compare-diversity.md
 div_md = open(CMP / 'compare-diversity.md').read()
@@ -292,10 +305,12 @@ figcaption p {{ font-size: 14px; color: var(--muted); }}
   <p>The news corpus is being re-parsed with the same grammar, ACE version and memory tiers as the novels, so that the two
     genres can later be compared on identical parses. The first pass (16 GB of memory, 120 s per sentence, sentences of up
     to 45 words) and its retry at 28 GB and 300 s are complete for both; the first table compares them. The first run of the sentences of 46–60 words (28 GB, 300 s) and the sentences of 61–65 words (run directly at the largest
-    memory setting) are also complete for both; the second and third tables compare them. The retries at 60 and 120 GB are
-    still to come for the news, so the comparisons below still use llm-syntax’s own news parses.</p>
+    memory setting) are also complete for both; the second and third tables compare them. The 46–60-word sentences have also had their
+    retry at 60 GB and 600 s in both genres (last column of the second table). The remaining news retries (60 GB for the
+    sentences of up to 45 words, and 120 GB for both lengths) are still running, so the comparisons below still use
+    llm-syntax’s own news parses.</p>
   {fp_tbl}
-  <h3>Sentences of 46–60 words, first run at 28 GB and 300 s in both genres</h3>
+  <h3>Sentences of 46–60 words, first run at 28 GB and 300 s, then retried at 60 GB and 600 s, in both genres</h3>
   {l60_tbl}
   <h3>Sentences of 61–65 words, at the largest memory setting (120 GB, 1,800 s) in both genres</h3>
   {l65_tbl}
@@ -308,7 +323,7 @@ figcaption p {{ font-size: 14px; color: var(--muted); }}
       analysis: dense news sentences, probably those with long names, titles and numbers, build very large charts. The 28 GB retry rescues about half of these, in both genres, and the NYT text gains the most from it, though it
       stays below the models.</li>
     <li>The longer sentences point the same way. At 46–60 words the two genres are covered about equally, but a missing analysis is far rarer in
-      news, which instead runs out of memory somewhat more often. At 61–65 words, though news has few such sentences, news sentences run
+      news, which instead runs out of memory somewhat more often. The 60 GB retry analyzes about half of those memory and time failures in both genres, and because more of the news failures are of that kind, news pulls ahead of the novels after it; the NYT text gains most and ends above the human novels. At 61–65 words, though news has few such sentences, news sentences run
       out of memory far more often than novel sentences, and the NYT sentences most of all; lack of an analysis is rarer in
       news than in the novels. At these lengths, news sentences are mainly harder on the parser’s memory than on its grammar.</li>
   </ul></div>
