@@ -1,0 +1,365 @@
+{
+ "prep": {
+  "human": {
+   "items": 25737,
+   "from_para_split": 3686,
+   "bins": {
+    "1-20": 17895,
+    "21-30": 3961,
+    "31-45": 2625,
+    "46-60": 806,
+    "61-80": 318,
+    "81-999": 132
+   },
+   "dropped": {
+    "chapter-heading": 111,
+    "scene-break": 10,
+    "no-letters": 20,
+    "truncated-start": 8,
+    "roman-numeral": 17,
+    "truncated-end": 2,
+    "illustration": 4,
+    "title": 3
+   }
+  },
+  "claude_sonnet_5_5": {
+   "items": 17308,
+   "from_para_split": 1661,
+   "bins": {
+    "1-20": 8393,
+    "21-30": 2567,
+    "31-45": 3283,
+    "46-60": 1984,
+    "61-80": 887,
+    "81-999": 194
+   },
+   "dropped": {
+    "bold-heading": 5,
+    "title": 3,
+    "truncated-end": 1,
+    "chapter-heading": 1
+   }
+  },
+  "gemini_3_1_pro": {
+   "items": 25195,
+   "from_para_split": 1463,
+   "bins": {
+    "1-20": 16019,
+    "21-30": 6805,
+    "31-45": 2267,
+    "46-60": 101,
+    "61-80": 3,
+    "81-999": 0
+   },
+   "dropped": {}
+  },
+  "gpt_6_sol": {
+   "items": 32600,
+   "from_para_split": 1556,
+   "bins": {
+    "1-20": 25891,
+    "21-30": 5496,
+    "31-45": 1166,
+    "46-60": 45,
+    "61-80": 2,
+    "81-999": 0
+   },
+   "dropped": {}
+  },
+  "mistral_large_4": {
+   "items": 20228,
+   "from_para_split": 1847,
+   "bins": {
+    "1-20": 10606,
+    "21-30": 3848,
+    "31-45": 3830,
+    "46-60": 1442,
+    "61-80": 415,
+    "81-999": 87
+   },
+   "dropped": {
+    "title": 144,
+    "md-heading": 90,
+    "scene-break": 119,
+    "chapter-heading": 11,
+    "roman-numeral": 9,
+    "no-letters": 1
+   }
+  }
+ },
+ "pilot_sample": {
+  "human": 297,
+  "claude_sonnet_5_5": 284,
+  "gemini_3_1_pro": 203,
+  "gpt_6_sol": 202,
+  "mistral_large_4": 280
+ },
+ "tiers": {
+  "tier1": {
+   "label": "4 GB / 60 s",
+   "per": {
+    "human": {
+     "tried": 49,
+     "parsed": 28,
+     "resource": 18,
+     "no-parse": 3
+    },
+    "claude_sonnet_5_5": {
+     "tried": 38,
+     "resource": 18,
+     "parsed": 17,
+     "no-parse": 3
+    },
+    "gemini_3_1_pro": {
+     "tried": 100,
+     "parsed": 77,
+     "resource": 17,
+     "no-parse": 6
+    },
+    "gpt_6_sol": {
+     "tried": 108,
+     "parsed": 91,
+     "resource": 16,
+     "no-parse": 1
+    },
+    "mistral_large_4": {
+     "tried": 45,
+     "resource": 21,
+     "parsed": 22,
+     "no-parse": 2
+    }
+   },
+   "cpu_h": 0.64,
+   "errors": {
+    "ran out of RAM while unpacking": 12,
+    "ran out of RAM while building forest, ran out of RAM while unpacking": 77,
+    "timeout, ran out of time while unpacking": 1
+   }
+  },
+  "tier2-16g": {
+   "label": "16 GB / 120 s",
+   "per": {
+    "human": {
+     "tried": 21,
+     "parsed": 4,
+     "resource": 14,
+     "no-parse": 3
+    },
+    "claude_sonnet_5_5": {
+     "tried": 21,
+     "resource": 11,
+     "no-parse": 6,
+     "parsed": 4
+    },
+    "gemini_3_1_pro": {
+     "tried": 23,
+     "parsed": 12,
+     "resource": 5,
+     "no-parse": 6
+    },
+    "gpt_6_sol": {
+     "tried": 17,
+     "parsed": 8,
+     "resource": 8,
+     "no-parse": 1
+    },
+    "mistral_large_4": {
+     "tried": 23,
+     "resource": 16,
+     "parsed": 5,
+     "no-parse": 2
+    }
+   },
+   "cpu_h": 1.38,
+   "errors": {
+    "ran out of RAM while building forest, ran out of RAM while unpacking": 36,
+    "ran out of RAM while unpacking": 16,
+    "timeout, ran out of time while unpacking": 2
+   }
+  },
+  "tier3-28g": {
+   "label": "28 GB / 300 s",
+   "per": {
+    "human": {
+     "tried": 14,
+     "resource": 13,
+     "parsed": 1
+    },
+    "claude_sonnet_5_5": {
+     "tried": 11,
+     "resource": 7,
+     "parsed": 3,
+     "no-parse": 1
+    },
+    "gemini_3_1_pro": {
+     "tried": 5,
+     "resource": 5
+    },
+    "gpt_6_sol": {
+     "tried": 8,
+     "parsed": 6,
+     "resource": 2
+    },
+    "mistral_large_4": {
+     "tried": 16,
+     "resource": 15,
+     "parsed": 1
+    }
+   },
+   "cpu_h": 1.64,
+   "errors": {
+    "ran out of RAM while building forest, ran out of RAM while unpacking": 28,
+    "ran out of RAM while unpacking": 14
+   }
+  },
+  "tier4-nopack": {
+   "label": "-p, 28 GB / 300 s",
+   "per": {
+    "human": {
+     "tried": 13,
+     "resource": 13
+    },
+    "claude_sonnet_5_5": {
+     "tried": 7,
+     "resource": 7
+    },
+    "gemini_3_1_pro": {
+     "tried": 5,
+     "resource": 5
+    },
+    "gpt_6_sol": {
+     "tried": 2,
+     "resource": 2
+    },
+    "mistral_large_4": {
+     "tried": 15,
+     "resource": 15
+    }
+   },
+   "cpu_h": 1.1,
+   "errors": {
+    "ran out of RAM while building forest, ran out of RAM while unpacking": 42
+   }
+  }
+ },
+ "cum_by_len": {
+  "tier1": {
+   "1-20": [
+    115,
+    121
+   ],
+   "21-30": [
+    52,
+    55
+   ],
+   "31-45": [
+    50,
+    64
+   ],
+   "46-60": [
+    18,
+    59
+   ],
+   "61-80": [
+    0,
+    18
+   ],
+   "81-999": [
+    0,
+    23
+   ]
+  },
+  "tier2-16g": {
+   "1-20": [
+    115,
+    121
+   ],
+   "21-30": [
+    52,
+    55
+   ],
+   "31-45": [
+    60,
+    64
+   ],
+   "46-60": [
+    39,
+    59
+   ],
+   "61-80": [
+    2,
+    18
+   ],
+   "81-999": [
+    0,
+    23
+   ]
+  },
+  "tier3-28g": {
+   "1-20": [
+    115,
+    121
+   ],
+   "21-30": [
+    52,
+    55
+   ],
+   "31-45": [
+    60,
+    64
+   ],
+   "46-60": [
+    48,
+    59
+   ],
+   "61-80": [
+    4,
+    18
+   ],
+   "81-999": [
+    0,
+    23
+   ]
+  },
+  "tier4-nopack": {
+   "1-20": [
+    115,
+    121
+   ],
+   "21-30": [
+    52,
+    55
+   ],
+   "31-45": [
+    60,
+    64
+   ],
+   "46-60": [
+    48,
+    59
+   ],
+   "61-80": [
+    4,
+    18
+   ],
+   "81-999": [
+    0,
+    23
+   ]
+  }
+ },
+ "projected": {
+  "human": 0.93,
+  "claude_sonnet_5_5": 0.884,
+  "gemini_3_1_pro": 0.947,
+  "gpt_6_sol": 0.949,
+  "mistral_large_4": 0.918,
+  "all": 0.93
+ },
+ "final_outcomes": {
+  "parsed": 279,
+  "resource": 42,
+  "no-parse": 19
+ },
+ "processed": 340
+}

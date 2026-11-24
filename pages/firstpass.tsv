@@ -1,0 +1,10 @@
+group	no-analysis	no-parse	oom	parsed	resource	total
+novels:claude_sonnet_5_5	380	0	78	9539	0	9997
+news:GPT4o-2025-llm	0	633	0	49654	182	50469
+news:Llama70B-2025-llm	0	448	0	37710	444	38602
+news:Mistral7B_i-2025-llm	0	435	0	38623	372	39430
+news:NYT-2025-human	0	525	0	22052	533	23110
+news:Quen14B-2025-llm	0	312	0	25710	292	26314
+news:Qwen32B-2025-llm	0	366	0	34045	267	34678
+news:Qwen72B-2025-llm	0	418	0	33885	208	34511
+news:TinyLlama-2025-llm	0	563	0	42318	354	43235

@@ -100,3 +100,15 @@ create a virtualenv with `pydelphin==1.6.0`, and copy `scripts/env.sh.example` t
 adjusting the paths. Source `env.sh` before running `parse_tiered.py`. Check a new machine by
 parsing a few sentences and comparing derivations with a known-good run: they must be
 identical.
+
+## Sharing a machine
+
+On shared servers, start each tier with `scripts/run_tier.sh`. Copy it next to `env.sh`,
+`yield.sh` and `scripts/`, then start it with
+`NAME=... SRC=... DST=... WORKERS=... TIMEOUT=... MB=... [RETRY=1] setsid nohup ./run_tier.sh > logs/$NAME.log 2>&1 &`.
+
+- **Priority:** it runs `parse_tiered.py` at nice 19 with idle I/O priority.
+- **Watchdog:** it starts `scripts/yield.sh` in a session of its own. The watchdog pauses the whole run (SIGSTOP) and kills its largest ACE process when available memory drops below 40 GB, or when swap grows by more than 4 GB. It resumes the run once at least 80 GB has been available for 2.5 minutes. The killed sentence is recorded as a crash, and the next tier retries it.
+- **Process group:** the run must be its own process group, because the watchdog signals that group. To chain tiers, start each one with `setsid ./run_tier.sh` from the chaining script.
+
+Stop a run with `kill -TERM -<pgid>`, not `pkill -f`. The run restarts where it stopped: complete profiles are skipped, and in retry mode so are profiles marked `.done`.
