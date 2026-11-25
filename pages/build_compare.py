@@ -17,7 +17,7 @@ SOURCES = {k: v for k, v in json.load(open('/mnt/kesha/lenka-fork/analysis/sourc
 LIT = ['human', 'claude_sonnet_5_5', 'gemini_3_1_pro', 'gpt_6_sol', 'mistral_large_4']
 TEST_PAGE = __import__('os').environ.get('RESULTS_PAGE_URL', '#')
 PAPER = 'https://arxiv.org/abs/2605.06030'
-STAMP = '24 November 2026, 20:45'
+STAMP = '25 November 2026, 11:45'
 EQN = json.load(open(EQ / 'equalize.json'))['sentences_per_subcorpus']
 NEWS_M = ['NYT-2025-human', 'GPT4o-2025-llm', 'Llama70B-2025-llm', 'Qwen72B-2025-llm', 'Qwen32B-2025-llm',
           'Qwen14B-2025-llm', 'Mistral7B_i-2025-llm']
@@ -45,12 +45,20 @@ for r in csv.DictReader(open(Path(__file__).parent / 'news28.tsv'), delimiter='\
 for k in list(fp):
     if not k.startswith(tuple(LIT)):
         fp28[k] += fp[k]['parsed']
+# Analyzed after the 60 GB / 600 s retry of what the 28 GB retry left (same step in both genres).
+fp60 = collections.Counter(fp28)
+for r in csv.DictReader(open(ROOT / 'analysis-test' / 'sentence-status.tsv'), delimiter='\t'):
+    if r['length_band'] == '1-45' and r['attempts'].startswith('short16'):
+        if any(a.split(':')[1] == 'parsed' for a in r['attempts'].split('; ') if a.startswith('retry60')):
+            fp60[r['corpus']] += 1
+for r in csv.DictReader(open(Path(__file__).parent / 'news60.tsv'), delimiter='\t'):
+    fp60[r['source'].replace('Quen14B', 'Qwen14B')] += int(r['parsed'])
 FP_LABEL = dict(NEWS_LABEL, **{'TinyLlama-2025-llm': 'TinyLlama 1.1B'})
 
 
 def fp_row(k, genre, label):
     c = fp[k]; n = sum(c.values())
-    return [label, genre, f'{n:,}'] + [f'{100 * c[x] / n:.1f}%' for x in ('parsed', 'none', 'res')] + [f'{100 * fp28[k] / n:.1f}%']
+    return [label, genre, f'{n:,}'] + [f'{100 * c[x] / n:.1f}%' for x in ('parsed', 'none', 'res')] + [f'{100 * fp28[k] / n:.1f}%', f'{100 * fp60[k] / n:.1f}%']
 
 
 fp_rows = [fp_row(c, 'novels', SOURCES[c]['label']) for c in LIT] + \
@@ -72,7 +80,7 @@ def table(head, rows, num_from=1, foot=None):
     return f'<div class="tw"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody>{f}</table></div>'
 
 
-fp_tbl = table(['Source', 'Genre', 'Sentences (1–45 words)', 'Analyzed', 'No analysis', 'Out of memory or time', 'Analyzed after the 28 GB retry'], fp_rows, num_from=2)
+fp_tbl = table(['Source', 'Genre', 'Sentences (1–45 words)', 'Analyzed', 'No analysis', 'Out of memory or time', 'Analyzed after the 28 GB retry', 'Analyzed after the 60 GB retry'], fp_rows, num_from=2)
 
 # 61-65 words, run directly at the largest memory setting (120 GB / 1800 s) in both genres.
 import sys as _sys
@@ -305,10 +313,9 @@ figcaption p {{ font-size: 14px; color: var(--muted); }}
   <p>The news corpus is being re-parsed with the same grammar, ACE version and memory tiers as the novels, so that the two
     genres can later be compared on identical parses. The first pass (16 GB of memory, 120 s per sentence, sentences of up
     to 45 words) and its retry at 28 GB and 300 s are complete for both; the first table compares them. The first run of the sentences of 46–60 words (28 GB, 300 s) and the sentences of 61–65 words (run directly at the largest
-    memory setting) are also complete for both; the second and third tables compare them. The 46–60-word sentences have also had their
-    retry at 60 GB and 600 s in both genres (last column of the second table). The remaining news retries (60 GB for the
-    sentences of up to 45 words, and 120 GB for both lengths) are still running, so the comparisons below still use
-    llm-syntax’s own news parses.</p>
+    memory setting) are also complete for both; the second and third tables compare them. Both lengths have also had their retry at 60 GB and
+    600 s in both genres (last column of the first and second tables). The final news retries at 120 GB are still running,
+    so the comparisons below still use llm-syntax’s own news parses.</p>
   {fp_tbl}
   <h3>Sentences of 46–60 words, first run at 28 GB and 300 s, then retried at 60 GB and 600 s, in both genres</h3>
   {l60_tbl}
@@ -321,7 +328,7 @@ figcaption p {{ font-size: 14px; color: var(--muted); }}
     <li>In both genres the human texts are covered least, but for different reasons. The human novels mostly get no analysis
       at all: the grammar lacks rules or words for them. The NYT text fails as often for lack of memory or time as for lack of an
       analysis: dense news sentences, probably those with long names, titles and numbers, build very large charts. The 28 GB retry rescues about half of these, in both genres, and the NYT text gains the most from it, though it
-      stays below the models.</li>
+      stays below the models. The 60 GB retry rescues more of what is left in news than in the novels, and again the NYT text gains most; the human novels barely move, because what they still lack is mostly an analysis, not memory.</li>
     <li>The longer sentences point the same way. At 46–60 words the two genres are covered about equally, but a missing analysis is far rarer in
       news, which instead runs out of memory somewhat more often. The 60 GB retry analyzes about half of those memory and time failures in both genres, and because more of the news failures are of that kind, news pulls ahead of the novels after it; the NYT text gains most and ends above the human novels. At 61–65 words, though news has few such sentences, news sentences run
       out of memory far more often than novel sentences, and the NYT sentences most of all; lack of an analysis is rarer in

@@ -1,0 +1,9 @@
+source	parsed	no-parse	resource	crash	total	# no-failures=91
+GPT4o-2025-llm	36	8	46	1	91
+Llama70B-2025-llm	131	1	62	0	194
+Mistral7B_i-2025-llm	105	1	62	0	168
+NYT-2025-human	135	1	91	0	227
+Quen14B-2025-llm	89	2	35	0	126
+Qwen32B-2025-llm	69	0	54	0	123
+Qwen72B-2025-llm	47	1	29	0	77
+TinyLlama-2025-llm	88	1	75	0	164
