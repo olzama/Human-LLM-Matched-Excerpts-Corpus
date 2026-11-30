@@ -11,13 +11,13 @@ from pathlib import Path
 ROOT = Path('/mnt/kesha/Human-LLM-Matched-Excerpts-Corpus')
 CMP = ROOT / 'analysis-test' / 'compare'
 EQ = ROOT / 'analysis-test' / 'eq'
-NEWS = Path('/mnt/kesha/llm-syntax/analysis/frequencies-json/frequencies-2025.json')
+NEWS = Path('/mnt/kesha/llm-syntax-data/tsdb/2025-tiered/merged/counts/frequencies-2025-ours.json')  # our parses of llm-syntax's news
 OUT = Path(__file__).parent / 'llm-syntax-compare'
 SOURCES = {k: v for k, v in json.load(open('/mnt/kesha/lenka-fork/analysis/sources.json')).items() if not k.startswith('_')}
 LIT = ['human', 'claude_sonnet_5_5', 'gemini_3_1_pro', 'gpt_6_sol', 'mistral_large_4']
 TEST_PAGE = __import__('os').environ.get('RESULTS_PAGE_URL', '#')
 PAPER = 'https://arxiv.org/abs/2605.06030'
-STAMP = '28 November 2026, 01:00'
+STAMP = '30 November 2026, 12:00'
 EQN = json.load(open(EQ / 'equalize.json'))['sentences_per_subcorpus']
 NEWS_M = ['NYT-2025-human', 'GPT4o-2025-llm', 'Llama70B-2025-llm', 'Qwen72B-2025-llm', 'Qwen32B-2025-llm',
           'Qwen14B-2025-llm', 'Mistral7B_i-2025-llm']
@@ -315,28 +315,29 @@ figcaption p {{ font-size: 14px; color: var(--muted); }}
 <section class="callout">
   <h2>What is being compared, and how far to trust it</h2>
   <ul>
-    <li><strong>News:</strong> llm-syntax’s 2025 data: NYT lead paragraphs (Feb–May 2025) and six 2025 instruction-tuned models
-      (Qwen 2.5 14B/32B/72B, Llama 3.3 70B, Mistral 7B v0.3, GPT-4o) prompted with a headline and the first three words.</li>
+    <li><strong>News:</strong> llm-syntax’s 2025 texts: NYT lead paragraphs (Feb–May 2025) and six 2025 instruction-tuned models
+      (Qwen 2.5 14B/32B/72B, Llama 3.3 70B, Mistral 7B v0.3, GPT-4o) prompted with a headline and the first three words,
+      re-parsed here exactly as the novels were: same grammar, ACE version and memory tiers, all sentences of up to 65 words.</li>
     <li><strong>Novels:</strong> this corpus, final data up to 65 words: the equal-size sample of the <a href="{TEST_PAGE}">literary results page</a> (matched excerpts,
       all 298 matched excerpts, {EQN:,} sentences per source, all sentences of up to 65 words, after all memory retries), human authors vs Claude Sonnet 5.5, Gemini 3.1 Pro,
       GPT-6 Sol and Mistral Large 4.</li>
     <li>Both are ERG parses, compared with the same methods here: punctuation excluded, the LLM rate of a type is the mean over
       the models, and diversity is computed at one common sample size for every source.</li>
-    <li>The two studies differ in genre, prompts, model generation and grammar version (the news lexical types also used the
-      older lookup that mislabels a few entries such as <i>past</i>). Agreements are therefore more telling than disagreements.</li>
+    <li>The two corpora still differ in genre, prompts and model generation, so agreements are more telling than disagreements.
+      The parses no longer differ: both genres use the same grammar, parser, settings and counting.</li>
   </ul>
 </section>
 
 <section>
-  <h2>News parsed with this project’s setup <span class="meta">(provisional)</span></h2>
-  <p>The news corpus is being re-parsed with the same grammar, ACE version and memory tiers as the novels, so that the two
-    genres can later be compared on identical parses. The first pass (16 GB of memory, 120 s per sentence, sentences of up
+  <h2>News parsed with this project’s setup</h2>
+  <p>The news corpus was re-parsed with the same grammar, ACE version and memory tiers as the novels, so that the two
+    genres are compared on identical parses. The first pass (16 GB of memory, 120 s per sentence, sentences of up
     to 45 words) and its retry at 28 GB and 300 s are complete for both; the first table compares them. The first run of the sentences of 46–60 words (28 GB, 300 s) and the sentences of 61–65 words (run directly at the largest
     memory setting) are also complete for both; the second and third tables compare them. Both shorter lengths have also had their retries at 60 GB and
-    600 s and at 120 GB and 1,800 s in both genres (last two columns of the first and second tables), so the news has now had the
-    same memory tiers as the novels. The comparisons below still use llm-syntax’s own news parses until the news tiers are merged.</p>
+    600 s and at 120 GB and 1,800 s in both genres (last two columns of the first and second tables), so the news has had the
+    same memory tiers as the novels. All comparisons on this page use these parses. Switching to them from llm-syntax’s own news
+    parses changed no finding: the diversity rankings, the correlations and the shared and reversed constructions are practically the same.</p>
   {fp_tbl}
-  <p class="note">One Qwen 2.5 32B sentence was stopped by the server’s memory watchdog before its 120 GB attempt could finish; it counts as not analyzed.</p>
   <h3>Sentences of 46–60 words, first run at 28 GB and 300 s, then retried at 60 GB and 600 s and at 120 GB and 1,800 s, in both genres</h3>
   {l60_tbl}
   <h3>Sentences of 61–65 words, at the largest memory setting (120 GB, 1,800 s) in both genres</h3>

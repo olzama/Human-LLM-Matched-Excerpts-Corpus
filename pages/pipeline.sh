@@ -19,5 +19,5 @@ python3 analysis/model_differences.py $EC --out $E/diff --reps 500 --min-tokens 
 python3 analysis/mal.py --sentences $ES --out $E/mal --scope "$S" --min-sentences 15 > $E/mal.log 2>&1
 python3 analysis/diversity_equal.py $EC --out $E/diversity --split-punct --reps 1000 --scope "$S"
 python3 analysis/diversity_contrib.py $EC --out $E/contrib --scope "$S"
-python3 analysis/compare_llm_syntax.py --news /mnt/kesha/llm-syntax/analysis/frequencies-json/frequencies-2025.json --literary $EC --out $O/compare > $O/compare.log 2>&1
+python3 analysis/compare_llm_syntax.py --news /mnt/kesha/llm-syntax-data/tsdb/2025-tiered/merged/counts/frequencies-2025-ours.json --literary $EC --out $O/compare > $O/compare.log 2>&1
 echo PIPELINE DONE
