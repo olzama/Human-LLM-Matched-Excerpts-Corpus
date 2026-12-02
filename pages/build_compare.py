@@ -17,7 +17,7 @@ SOURCES = {k: v for k, v in json.load(open('/mnt/kesha/lenka-fork/analysis/sourc
 LIT = ['human', 'claude_sonnet_5_5', 'gemini_3_1_pro', 'gpt_6_sol', 'mistral_large_4']
 TEST_PAGE = __import__('os').environ.get('RESULTS_PAGE_URL', '#')
 PAPER = 'https://arxiv.org/abs/2605.06030'
-STAMP = '30 November 2026, 12:00'
+STAMP = '2 December 2026, 12:00'
 EQN = json.load(open(EQ / 'equalize.json'))['sentences_per_subcorpus']
 NEWS_M = ['NYT-2025-human', 'GPT4o-2025-llm', 'Llama70B-2025-llm', 'Qwen72B-2025-llm', 'Qwen32B-2025-llm',
           'Qwen14B-2025-llm', 'Mistral7B_i-2025-llm']
@@ -222,8 +222,17 @@ for r in csv.DictReader(open(EQ / 'sentences.tsv'), delimiter='\t'):
         frag[r['corpus']].append(r['n_clauses'] == '0')
 for c in LIT:
     L = [len(json.loads(l)['text_norm'].split()) for l in open(ROOT / 'data' / 'items' / f'{c}.jsonl')]
-    length_rows.append([lab(c), f'{st.mean(L):.1f}', f'{100 * sum(n <= 15 for n in L) / len(L):.0f}%',
+    length_rows.append([f'{lab(c)} (novels)', f'{st.mean(L):.1f}', f'{100 * sum(n <= 15 for n in L) / len(L):.0f}%',
                         f'{100 * sum(frag[c]) / len(frag[c]):.1f}%' if frag.get(c) else '—'])
+# News: length over all items of llm-syntax's 2025 profiles; fragments over our parsed news sentences (up to 65 words).
+NEWS_TSDB = Path('/mnt/kesha/llm-syntax-data/tsdb/2025')
+NEWS_MEAS = Path('/mnt/kesha/llm-syntax-data/tsdb/2025-tiered/merged/measures')
+for m in NEWS_M:
+    d = m.replace('Qwen14B', 'Quen14B')
+    L = [len(r['i-input'].split()) for r in _itsdb.TestSuite(NEWS_TSDB / d)['item']]
+    fr = [r['n_clauses'] == '0' for r in csv.DictReader(open(NEWS_MEAS / f'{d}.tsv'), delimiter='\t') if r['parsed'] == '1']
+    length_rows.append([f'{NEWS_LABEL[m]} (news)', f'{st.mean(L):.1f}', f'{100 * sum(n <= 15 for n in L) / len(L):.0f}%',
+                        f'{100 * sum(fr) / len(fr):.1f}%'])
 len_tbl = table(['Source', 'Mean words per sentence', 'Sentences of 1–15 words', 'Parsed sentences without a clause'],
                 length_rows)
 
@@ -241,7 +250,7 @@ claims = table(['Finding in the news paper (2025 models)', 'In the novels (2026 
      'No: Claude, GPT-6 and Mistral use more measure NPs than the human texts, and GPT-6 more number determiners; only Gemini uses fewer of both',
      '<span class="no">does not replicate</span>'],
     ['Humans write more fragments (about 5× in news)',
-     'Yes, but by less: about 2.5–3.5× more clause-less sentences in the human novels than in Claude, Gemini and GPT-6, and only slightly more than in Mistral', '<span class="ok">replicates</span>'],
+     'Yes, but by far less: about 2.5–3.5× more clause-less sentences in the human novels than in Claude, Gemini and GPT-6, and only slightly more than in Mistral. Measured the same way on our news parses, the gap in news is larger than the paper’s: 10–23×', '<span class="ok">replicates</span>'],
     ['2025 LLMs write longer sentences, with far fewer short ones',
      'Claude and Mistral: longer; Gemini: similar; GPT-6: shorter, with more short sentences than the human texts',
      '<span class="part">model-dependent</span>'],
@@ -410,14 +419,14 @@ figcaption p {{ font-size: 14px; color: var(--muted); }}
     corpus preparation normalized to an em dash.</p>
   {len_tbl}
   <p class="note">Sentence length and short sentences are over the whole corpus; fragments (parsed sentences with no clause) are
-    over the equal-size sample.</p>
+    over the equal-size sample for the novels and over all parsed sentences of up to 65 words for the news, from this project’s parses in both.</p>
   <div class="summary"><h3>What it shows</h3><ul>
     <li>The paper’s GPT-4o observation holds for GPT-6 Sol: it uses almost no dashes, and neither does Claude; Gemini uses few,
       and Mistral more, though still fewer than the human texts. Every model uses fewer semicolons. Quotation marks largely do
       not replicate, because the novel-writing models produce dialogue.</li>
-    <li>Humans write more fragments than every model in both genres, though Mistral comes close.</li>
-    <li>Sentence length is model-dependent here: Claude and Mistral write longer sentences than the human texts, as the 2025
-      news models did, but GPT-6 Sol writes shorter ones.</li>
+    <li>Humans write more fragments than every model in both genres, but the gap is far wider in news, where the models almost never write a sentence without a clause; in the novels, Mistral comes close to the human authors.</li>
+    <li>In news, every model writes longer sentences than the NYT text and very few short ones, as the paper found. In the novels sentence length is model-dependent: Claude and Mistral write longer sentences than the human texts,
+      but GPT-6 Sol writes shorter ones.</li>
   </ul></div>
 </section>
 </main>
